@@ -1,145 +1,723 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Omega Systems - PSA Ticket (DEMO MOCK)</title>
-<style>
-  /* ===== BRAND COLORS: change these 6 lines to re-skin the whole page ===== */
-  :root{
-    --brand-dark:#2A1A5E;   /* left rail, header   (UNVERIFIED guess) */
-    --brand:#5B3FA8;        /* buttons, tabs       (UNVERIFIED guess) */
-    --accent:#00A6B2;       /* highlights          (UNVERIFIED guess) */
-    --bg:#F4F2FA;           /* page background */
-    --line:#D9D4EA;         /* borders */
-    --text:#1F1A33;         /* body text */
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:var(--text);background:var(--bg)}
-  .demo{background:#FFF3CD;color:#6B4E00;border-bottom:2px solid #E0B100;text-align:center;font-weight:700;padding:6px 10px;letter-spacing:.04em}
-  .app{display:flex;min-height:calc(100vh - 31px)}
-  .rail{width:54px;background:var(--brand-dark);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:10px}
-  .rail span{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#CFC6F0;font-size:15px}
-  .rail span.on{background:var(--brand);color:#fff}
-  .main{flex:1;min-width:0}
-  .top{background:var(--brand-dark);color:#fff;padding:8px 16px;display:flex;align-items:center;gap:12px}
-  .top b{font-size:15px}.top small{opacity:.8}
-  .crumb{padding:10px 16px 0;color:#6A6290;font-size:12px}
-  .crumb a{color:var(--brand);text-decoration:none}
-  .title{padding:4px 16px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .title h1{font-size:20px;margin:0}
-  .pill{background:var(--accent);color:#fff;border-radius:999px;padding:3px 10px;font-weight:700;font-size:11px}
-  .pill.hot{background:#C62828}.pill.mid{background:#E08A00}.pill.low{background:#2E7D32}
-  .tabs{display:flex;gap:2px;padding:0 16px;border-bottom:2px solid var(--line)}
-  .tabs div{padding:8px 16px;color:#6A6290;border-radius:6px 6px 0 0}
-  .tabs div.on{background:#fff;color:var(--brand);font-weight:700;border:1px solid var(--line);border-bottom:2px solid #fff;margin-bottom:-2px}
-  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding:14px 16px}
-  @media(max-width:900px){.grid{grid-template-columns:1fr}}
-  .card{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .card h2{margin:0;padding:9px 14px;font-size:12px;letter-spacing:.07em;color:#fff;background:var(--brand)}
-  .card .body{padding:12px 14px}
-  .form{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;align-items:center}
-  .form label{color:#6A6290;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
-  .form .v{border:1px solid var(--line);background:#FBFAFE;border-radius:4px;padding:6px 8px;min-height:30px}
-  table{border-collapse:collapse;width:100%}
-  th{background:#EEEAF8;color:#4A3F7A;text-align:left;padding:6px 8px;font-size:11px;text-transform:uppercase}
-  td{padding:6px 8px;border-top:1px solid var(--line)}
-  .tabs2{display:flex;gap:6px;margin-bottom:10px}
-  .tabs2 span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:#6A6290}
-  .tabs2 span.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
-  .note{border-left:4px solid var(--accent);background:#F7FBFC;padding:8px 10px;margin-bottom:8px;border-radius:0 4px 4px 0;white-space:pre-wrap}
-  .meta{color:#6A6290;font-size:11px;margin-bottom:4px}
-  a.rec{display:inline-block;margin-top:6px;background:var(--brand);color:#fff;text-decoration:none;padding:7px 14px;border-radius:999px;font-weight:700}
-  .warn{background:#FDECEA;border:1px solid #E5A19A;color:#8A1C12;padding:10px 14px;border-radius:8px;margin:14px 16px 0}
-  .foot{padding:6px 16px 20px;color:#8A83A8;font-size:11px}
-</style>
-</head>
-<body>
-<div class="demo">DEMO MOCK - fictional data, not a real PSA system. Live demo will use Omega's PSA sandbox.</div>
-<div class="app">
-  <div class="rail"><span>&#8962;</span><span class="on">&#9993;</span><span>&#9201;</span><span>&#128100;</span><span>&#9881;</span></div>
-  <div class="main">
-    <div class="top"><b>Omega Systems</b><small>Service Desk (demo)</small></div>
-    <div class="crumb"><a href="#">Service</a> &rsaquo; <a href="#" id="board">Service Board</a> &rsaquo; <span id="crumbT">New ticket</span></div>
-    <div id="warn" class="warn" style="display:none"></div>
-    <div class="title"><h1 id="tnum">Ticket</h1><span class="pill" id="prio">Priority</span><span class="pill" style="background:#6A6290" id="stat">New</span><span class="pill hot" id="vip" style="display:none">VIP</span></div>
-    <div class="tabs"><div class="on">Ticket</div><div>Time</div><div>Configurations</div><div>Products</div><div>Activities</div><div>Audit</div></div>
-    <div class="grid">
-      <div>
-        <div class="card"><h2>SUMMARY</h2><div class="body"><div class="form">
-          <label>Summary</label><div class="v" id="f_sum"></div>
-          <label>Company</label><div class="v" id="f_co"></div>
-          <label>Client tag</label><div class="v" id="f_tag"></div>
-          <label>PSA instance</label><div class="v" id="f_inst"></div>
-          <label>Contact</label><div class="v" id="f_ct"></div>
-          <label>Phone</label><div class="v" id="f_ph"></div>
-          <label>Board</label><div class="v" id="f_bd"></div>
-          <label>Status</label><div class="v">New</div>
-          <label>Type / Subtype</label><div class="v" id="f_ty"></div>
-          <label>Ticket owner</label><div class="v" id="f_ow"></div>
-          <label>SLA</label><div class="v" id="f_sla"></div>
-        </div></div></div>
-        <div class="card" style="margin-top:14px"><h2>CONFIGURATIONS</h2><div class="body" style="padding:0">
-          <table><thead><tr><th>Name</th><th>Type</th><th>Status</th></tr></thead><tbody id="cfg"></tbody></table>
-        </div></div>
-      </div>
-      <div>
-        <div class="card"><h2>INITIAL DESCRIPTION</h2><div class="body" id="desc"></div></div>
-        <div class="card" style="margin-top:14px"><h2>NOTES</h2><div class="body">
-          <div class="tabs2"><span class="on">Discussion</span><span>Internal</span><span>Resolution</span><span>All</span></div>
-          <div class="note"><div class="meta">AI call summary (edit, then save) &bull; <span id="when"></span></div><textarea id="ai" rows="5" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit"></textarea><div class="meta" style="margin-top:6px">Call duration: <span id="dur">-</span></div><div id="recWrap"></div><button id="save" style="margin-top:8px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer">Save note to ticket</button><div id="saved" class="meta" style="color:#2E7D32;font-weight:700"></div></div>
-        </div></div>
-      </div>
-    </div>
-    <div class="foot">Mock page for demo only. Data is read from the link (?phone=...&amp;name=...&amp;summary=...&amp;rec=...) and a small made-up directory inside this file.</div>
-  </div>
-</div>
-<script>
-/* Fictional customers. Digits only. Edit freely. */
-var DIR = {
-  "6105550101":{co:"Keystone Family Medicine",ct:"Dana Whitfield",pod:"Healthcare Pod",board:"Healthcare Service Board",pri:"Priority 2 - High",sla:"4 hr response",ow:"Healthcare Pod queue",cfg:[["KFM-DC01","Domain Controller","Active"],["KFM-EHR-APP","EHR Application Server","Active"],["KFM-FW01","Firewall","Active"]]},
-  "6105550102":{co:"Riverbend Pediatrics",ct:"Marcus Hale",pod:"Healthcare Application Support Pod",board:"Healthcare App Support Board",pri:"Priority 3 - Medium",sla:"8 hr response",ow:"Healthcare App Support queue",cfg:[["RBP-EHR01","EHR Application Server","Active"],["RBP-PRINT02","Network Printer","Active"]]},
-  "6105550103":{co:"Granite Manufacturing",ct:"Priya Raman",pod:"Managed Services Pod",board:"Managed Services Board",pri:"Priority 3 - Medium",sla:"8 hr response",ow:"Managed Services queue",cfg:[["GM-FS01","File Server","Active"],["GM-SW04","Core Switch","Active"]]}
-};
-var q = new URLSearchParams(location.search);
-function digits(s){s=(s||"").replace(/\D/g,"");return s.length==11&&s[0]=="1"?s.slice(1):s}
-function fmt(d){return d.length==10?"("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6):(d||"Unknown")}
-function set(id,t){document.getElementById(id).textContent=t}
-var ph=digits(q.get("phone")), hit=DIR[ph];
-var ticket=q.get("ticket")||("D"+String(Date.now()).slice(-5));
-var name=q.get("name")||"";
-set("tnum","Ticket #"+ticket); set("crumbT","Ticket #"+ticket);
-set("f_ph",fmt(ph));
-set("when",new Date().toLocaleString());
-var summary=q.get("summary")||"No AI summary was sent with this call.";
-document.getElementById("ai").value=summary;
-set("f_sum",(summary.split(/[.\n]/)[0]||"Inbound call").slice(0,90));
-set("desc",summary); set("dur",q.get("dur")||"Added on save");
-if(hit){
-  set("f_co",hit.co); set("f_ct",name||hit.ct); set("f_bd",hit.board); set("board",hit.board);
-  set("f_ty","Service Request / Inbound Call - "+hit.pod); set("f_ow",hit.ow); set("f_sla",hit.sla);
-  var p=document.getElementById("prio"); p.textContent=hit.pri; p.className="pill "+(/ 2 /.test(hit.pri)?"mid":"low");
-  document.getElementById("cfg").innerHTML=hit.cfg.map(function(r){return "<tr><td>"+r.join("</td><td>")+"</td></tr>"}).join("");
-}else{
-  set("f_co","Not found (demo directory)"); set("f_ct",name||"Unknown caller"); set("f_bd","Triage Board");
-  set("f_ty","Service Request / Unmatched caller"); set("f_ow","Triage queue"); set("f_sla","Standard"); set("prio","Priority 3 - Medium");
-  document.getElementById("cfg").innerHTML="<tr><td colspan=3>No configurations on file</td></tr>";
-  var w=document.getElementById("warn"); w.style.display="block";
-  w.textContent="No customer in the demo directory matches "+fmt(ph)+". In the real build this would be a live PSA lookup.";
+{
+  "_id": "cc65e02813ad31301721976e",
+  "surveyId": "4e86eb8bdd1b01516c7b785e",
+  "createdBy": "27a89d0face5524b1c18b515",
+  "modifiedBy": "72733258cbd51d5f27002fef",
+  "createdAt": 1796239804459,
+  "modifiedAt": 1796239804459,
+  "description": "Omega Systems agent screen pop for the Round 2 RFP. Shows matched company, contact, open tickets, pod, client tag, VIP and SLA from PSA lookup data on the work item, with paths for shared numbers, no match and PSA down. Opens the demo ticket page with AI summary and recording link.",
+  "type": "full",
+  "showFooter": false,
+  "objectType": "survey",
+  "showTabs": false,
+  "showBottomNavigatorPage": false,
+  "height": 900,
+  "debug": false,
+  "localizations": {
+    "name": {
+      "en": {
+        "language": "en",
+        "value": "Omega - Screen Pop"
+      }
+    },
+    "description": {
+      "en": {
+        "language": "en",
+        "value": "Omega Systems agent screen pop for the Round 2 RFP. Shows matched company, contact, open tickets, pod, client tag, VIP and SLA from PSA lookup data on the work item, with paths for shared numbers, no match and PSA down. Opens the demo ticket page with AI summary and recording link."
+      }
+    }
+  },
+  "showHeader": false,
+  "allowTabinationMandatoryFields": false,
+  "entryPanelId": "bee76142d0c5124ef28ab937",
+  "layout": {
+    "elements": [
+      {
+        "icon": "icon-survey",
+        "name": "Panel",
+        "description": "Basic component to display content in a survey",
+        "type": "panel",
+        "component": "panel",
+        "elements": [
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<style>.omg-banner{font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:12px 18px;border-radius:12px;color:#fff;background:linear-gradient(90deg,#2A1A5E 0%,#5B3FA8 100%);border-bottom:5px solid #00A6B2}.omg-logo{background:#fff;color:#5B3FA8;font-weight:800;font-size:24px;letter-spacing:1px;padding:6px 14px;border-radius:10px}.omg-b1{font-size:18px;font-weight:700}.omg-b2{font-size:12px;opacity:.85}.omg-r{margin-left:auto;text-align:right}.omg-card{font-family:Arial,Helvetica,sans-serif;background:#fff;border:1px solid #D9D4EA;border-top:4px solid #00A6B2;border-radius:10px;padding:14px 18px;margin:10px 0;box-sizing:border-box;width:100%;color:#1F1A33}.omg-h{font-size:11px;font-weight:700;letter-spacing:.08em;color:#5B3FA8;margin-bottom:8px}.omg-big{font-size:22px;font-weight:700;color:#2A1A5E}.omg-row{display:flex;gap:36px;flex-wrap:wrap}.omg-k{font-size:11px;font-weight:700;letter-spacing:.06em;color:#6A6290}.omg-v{font-size:15px;font-weight:600}.omg-note{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#6A6290;white-space:pre-wrap}.omg-st{font-family:Arial,Helvetica,sans-serif;border-radius:10px;padding:10px 16px;margin:10px 0;font-weight:700;font-size:14px}.omg-ok{background:#E6F4EA;color:#1B7F3B;border:1px solid #9AD3A8}.omg-multi{background:#FFF3CD;color:#6B4E00;border:1px solid #E0B100}.omg-none{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-err{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-vip{background:#C62828;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:middle}</style><div class=omg-banner><div class=omg-logo>OMEGA</div><div><div class=omg-b1>Omega Systems</div><div class=omg-b2>Service desk screen pop (demo)</div></div><div class=omg-r><div class=omg-k style='color:#fff;opacity:.8'>PSA INSTANCE</div><div class=omg-v style='color:#fff'>${workitem.data?.cw_instance || 'Not set'}</div></div></div>",
+              "condition": ""
+            },
+            "_id": "29782b1218cd778f9df99be3",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<div class=omg-st style='display:${workitem.data?.cw_match_status == \"matched\" ? \"block\" : \"none\"}' ><span class=omg-ok style='border:0;background:none'>MATCHED in PSA: company, contact and open tickets found.</span></div><div class='omg-st omg-multi' style='display:${workitem.data?.cw_match_status == \"multiple\" ? \"block\" : \"none\"}'>SHARED NUMBER: more than one contact uses this phone. Click Pick a contact.</div><div class='omg-st omg-none' style='display:${workitem.data?.cw_match_status == \"none\" ? \"block\" : \"none\"}'>NO MATCH: this number is not in the PSA. Click New caller / no match.</div><div class='omg-st omg-err' style='display:${workitem.data?.cw_match_status == \"error\" ? \"block\" : \"none\"}'>PSA NOT RESPONDING: call is still routed. Click PSA unavailable for the fallback steps.</div>",
+              "condition": ""
+            },
+            "_id": "5271abd519932f1491c3aab0",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<div class=omg-card><div class=omg-row><div><div class=omg-k>CALLER</div><div class=omg-big>${((workitem.data?.phone || workitem.from || '').replace(/\\D/g,'').slice(-10)).length == 10 ? '(' + ((workitem.data?.phone || workitem.from || '').replace(/\\D/g,'').slice(-10)).slice(0,3) + ') ' + ((workitem.data?.phone || workitem.from || '').replace(/\\D/g,'').slice(-10)).slice(3,6) + '-' + ((workitem.data?.phone || workitem.from || '').replace(/\\D/g,'').slice(-10)).slice(6) : (workitem.data?.phone || workitem.from || 'Unknown')}</div></div><div><div class=omg-k>COMPANY</div><div class=omg-v>${workitem.data?.cw_company || 'Unknown'}${workitem.data?.cw_vip == 'true' ? \"<span class=omg-vip>VIP</span>\" : ''}</div></div><div><div class=omg-k>CONTACT</div><div class=omg-v>${workitem.data?.cw_contact || workitem.data?.name || 'Unknown'}</div></div></div><div class=omg-row style='margin-top:12px'><div><div class=omg-k>ROUTED TO POD</div><div class=omg-v>${workitem.data?.cw_pod || 'Not set'}</div></div><div><div class=omg-k>CLIENT TAG</div><div class=omg-v>${workitem.data?.cw_client_tag || 'Untagged'}</div></div><div><div class=omg-k>BOARD</div><div class=omg-v>${workitem.data?.cw_board || 'Not set'}</div></div><div><div class=omg-k>SLA</div><div class=omg-v>${workitem.data?.cw_sla || 'Standard'}</div></div></div></div>",
+              "condition": ""
+            },
+            "_id": "3197eedaf6b735882f6c640c",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<div class=omg-card><div class=omg-h>OPEN TICKETS FOR THIS CONTACT. PICK ONE TO UPDATE, OR CREATE A NEW ONE.</div><div class=omg-note>If the list is empty, there are no open tickets. Click Create new ticket.</div></div>",
+              "condition": ""
+            },
+            "_id": "9631ef55480559483516541e",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-radio",
+            "name": "Radio button",
+            "description": "Displays mutually exclusive values, and only one can be selected",
+            "type": "radio",
+            "component": "radio",
+            "elements": [],
+            "properties": {
+              "label": "",
+              "fontSize": "14",
+              "orientation": "vertical",
+              "width": "100%",
+              "margin": "10px",
+              "maxHeight": "300px",
+              "fieldname": "omgpl_tkt",
+              "options": [],
+              "wrapOptions": true,
+              "expression": "[].concat((function(v){try{return Array.isArray(v)?v:JSON.parse(v||'[]')}catch(e){return []}})(workitem.data?.cw_open_tickets)).map(t => ({label: '<b>#' + t.id + '</b> ' + (t.summary || '') + '<br>' + (t.status || '') + ' \\u00b7 ' + (t.priority || '') + (t.board ? ' \\u00b7 ' + t.board : ''), value: String(t.id)}))",
+              "mandatory": false
+            },
+            "_id": "663e6f5aad645c2ef788e094",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-auto-watchloop",
+            "name": "Action",
+            "description": "Calls APIs and Thrio dispositions",
+            "type": "action",
+            "component": "action",
+            "elements": [],
+            "properties": {
+              "label": "Open selected ticket",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "${surveyInformation.omgpl_tkt.value} != \"\"",
+              "type": "newTab",
+              "url": "https://jmarquez-rgb.github.io/OmegaDemoConnectWise/index.html?phone=${encodeURIComponent(workitem.data?.phone || workitem.from || '')}&name=${encodeURIComponent(workitem.data?.name || '')}&company=${encodeURIComponent(workitem.data?.cw_company || '')}&contact=${encodeURIComponent(workitem.data?.cw_contact || '')}&client=${encodeURIComponent(workitem.data?.cw_client_tag || '')}&pod=${encodeURIComponent(workitem.data?.cw_pod || '')}&board=${encodeURIComponent(workitem.data?.cw_board || '')}&sla=${encodeURIComponent(workitem.data?.cw_sla || '')}&instance=${encodeURIComponent(workitem.data?.cw_instance || '')}&vip=${encodeURIComponent(workitem.data?.cw_vip || '')}&dur=${encodeURIComponent(workitem.data?.call_duration || '')}&summary=${encodeURIComponent((workitem.data?.xbert_summary || '').slice(0, 600))}&rec=${encodeURIComponent(workitem.data?.recording_url || '')}&ticket=${surveyInformation.omgpl_tkt.value}",
+              "onEvent": "onButtonClick",
+              "useProxy": false,
+              "properties": [],
+              "headers": [],
+              "successVariables": [],
+              "errorVariables": [],
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 0 solid;\n  background-color: #5B3FA8;\n  border-radius: 999px;\n  color: #fff;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: 0 2px 4px rgba(0,0,0,.2);\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "isSubmitButton": false
+            },
+            "_id": "f97f8bb4b1a4ed2fec3ef4b5",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-auto-watchloop",
+            "name": "Action",
+            "description": "Calls APIs and Thrio dispositions",
+            "type": "action",
+            "component": "action",
+            "elements": [],
+            "properties": {
+              "label": "Create new ticket",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "type": "newTab",
+              "url": "https://jmarquez-rgb.github.io/OmegaDemoConnectWise/index.html?phone=${encodeURIComponent(workitem.data?.phone || workitem.from || '')}&name=${encodeURIComponent(workitem.data?.name || '')}&company=${encodeURIComponent(workitem.data?.cw_company || '')}&contact=${encodeURIComponent(workitem.data?.cw_contact || '')}&client=${encodeURIComponent(workitem.data?.cw_client_tag || '')}&pod=${encodeURIComponent(workitem.data?.cw_pod || '')}&board=${encodeURIComponent(workitem.data?.cw_board || '')}&sla=${encodeURIComponent(workitem.data?.cw_sla || '')}&instance=${encodeURIComponent(workitem.data?.cw_instance || '')}&vip=${encodeURIComponent(workitem.data?.cw_vip || '')}&dur=${encodeURIComponent(workitem.data?.call_duration || '')}&summary=${encodeURIComponent((workitem.data?.xbert_summary || '').slice(0, 600))}&rec=${encodeURIComponent(workitem.data?.recording_url || '')}&action=create",
+              "onEvent": "onButtonClick",
+              "useProxy": false,
+              "properties": [],
+              "headers": [],
+              "successVariables": [],
+              "errorVariables": [],
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 0 solid;\n  background-color: #5B3FA8;\n  border-radius: 999px;\n  color: #fff;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: 0 2px 4px rgba(0,0,0,.2);\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "isSubmitButton": false
+            },
+            "_id": "04be0e5b6eb22bdada3f070b",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-auto-watchloop",
+            "name": "Action",
+            "description": "Calls APIs and Thrio dispositions",
+            "type": "action",
+            "component": "action",
+            "elements": [],
+            "properties": {
+              "label": "Open ticket (auto)",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "false",
+              "type": "newTab",
+              "url": "https://jmarquez-rgb.github.io/OmegaDemoConnectWise/index.html?phone=${encodeURIComponent(workitem.data?.phone || workitem.from || '')}&name=${encodeURIComponent(workitem.data?.name || '')}&company=${encodeURIComponent(workitem.data?.cw_company || '')}&contact=${encodeURIComponent(workitem.data?.cw_contact || '')}&client=${encodeURIComponent(workitem.data?.cw_client_tag || '')}&pod=${encodeURIComponent(workitem.data?.cw_pod || '')}&board=${encodeURIComponent(workitem.data?.cw_board || '')}&sla=${encodeURIComponent(workitem.data?.cw_sla || '')}&instance=${encodeURIComponent(workitem.data?.cw_instance || '')}&vip=${encodeURIComponent(workitem.data?.cw_vip || '')}&dur=${encodeURIComponent(workitem.data?.call_duration || '')}&summary=${encodeURIComponent((workitem.data?.xbert_summary || '').slice(0, 600))}&rec=${encodeURIComponent(workitem.data?.recording_url || '')}&ticket=${encodeURIComponent(workitem.data?.cw_ticket_id || '')}",
+              "onEvent": "onLoad",
+              "useProxy": false,
+              "properties": [],
+              "headers": [],
+              "successVariables": [],
+              "errorVariables": [],
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 0 solid;\n  background-color: #5B3FA8;\n  border-radius: 999px;\n  color: #fff;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: 0 2px 4px rgba(0,0,0,.2);\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "isSubmitButton": false
+            },
+            "_id": "fb1e64b6792917a83cccb8b6",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<div class=omg-card><div class=omg-h>WHAT THE AI ASSISTANT HEARD (GOES INTO THE TICKET NOTE)</div><div class=omg-note>${workitem.data?.xbert_summary || 'No AI summary came with this call.'}</div></div>",
+              "condition": ""
+            },
+            "_id": "fe3c468d5d07411ff7fc0d1f",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-move-to-panel",
+            "name": "Move To Panel",
+            "description": "Moves to a specific panel in a survey",
+            "type": "move",
+            "component": "move",
+            "elements": [],
+            "properties": {
+              "label": "Pick a contact (shared number)",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "variables": [],
+              "panelId": "98fb2089f533efa4eba66a95",
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 2px solid #5B3FA8;\n  background-color: #fff;\n  border-radius: 999px;\n  color: #5B3FA8;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: none;\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "sendMessageToWorkflow": false,
+              "properties": []
+            },
+            "_id": "917c9958e934a5c8b44a5c6f",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-move-to-panel",
+            "name": "Move To Panel",
+            "description": "Moves to a specific panel in a survey",
+            "type": "move",
+            "component": "move",
+            "elements": [],
+            "properties": {
+              "label": "New caller / no match",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "variables": [],
+              "panelId": "37fd4933d29a1e72d8663f0c",
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 2px solid #5B3FA8;\n  background-color: #fff;\n  border-radius: 999px;\n  color: #5B3FA8;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: none;\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "sendMessageToWorkflow": false,
+              "properties": []
+            },
+            "_id": "04a16c39599f64a759b48ae8",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-move-to-panel",
+            "name": "Move To Panel",
+            "description": "Moves to a specific panel in a survey",
+            "type": "move",
+            "component": "move",
+            "elements": [],
+            "properties": {
+              "label": "PSA unavailable",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "variables": [],
+              "panelId": "753e3a4b4568931cd9171908",
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 2px solid #5B3FA8;\n  background-color: #fff;\n  border-radius: 999px;\n  color: #5B3FA8;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: none;\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "sendMessageToWorkflow": false,
+              "properties": []
+            },
+            "_id": "4a3b43bb51af7439db24beb1",
+            "selected": false,
+            "show": true
+          }
+        ],
+        "_id": "bee76142d0c5124ef28ab937",
+        "panelId": "refId165991717671",
+        "selected": false,
+        "show": true,
+        "properties": {
+          "label": "",
+          "labelAlignment": "left",
+          "labelFontSize": "24",
+          "descriptionAlignment": "left",
+          "descriptionFontSize": "24",
+          "tabLabel": "Screen Pop",
+          "alignment": "justify",
+          "canCollapse": false,
+          "state": false,
+          "scroll": false,
+          "showScrollbar": false,
+          "vertical": "full",
+          "direction": "column",
+          "width": "",
+          "panelBackgroundColor": "#F4F2FA",
+          "panelShadow": false,
+          "showOverlay": false,
+          "showHeader": false,
+          "allowPanelInDashboard": false,
+          "main": true
+        }
+      },
+      {
+        "icon": "icon-survey",
+        "name": "Panel",
+        "description": "Basic component to display content in a survey",
+        "type": "panel",
+        "component": "panel",
+        "elements": [
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<style>.omg-banner{font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:12px 18px;border-radius:12px;color:#fff;background:linear-gradient(90deg,#2A1A5E 0%,#5B3FA8 100%);border-bottom:5px solid #00A6B2}.omg-logo{background:#fff;color:#5B3FA8;font-weight:800;font-size:24px;letter-spacing:1px;padding:6px 14px;border-radius:10px}.omg-b1{font-size:18px;font-weight:700}.omg-b2{font-size:12px;opacity:.85}.omg-r{margin-left:auto;text-align:right}.omg-card{font-family:Arial,Helvetica,sans-serif;background:#fff;border:1px solid #D9D4EA;border-top:4px solid #00A6B2;border-radius:10px;padding:14px 18px;margin:10px 0;box-sizing:border-box;width:100%;color:#1F1A33}.omg-h{font-size:11px;font-weight:700;letter-spacing:.08em;color:#5B3FA8;margin-bottom:8px}.omg-big{font-size:22px;font-weight:700;color:#2A1A5E}.omg-row{display:flex;gap:36px;flex-wrap:wrap}.omg-k{font-size:11px;font-weight:700;letter-spacing:.06em;color:#6A6290}.omg-v{font-size:15px;font-weight:600}.omg-note{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#6A6290;white-space:pre-wrap}.omg-st{font-family:Arial,Helvetica,sans-serif;border-radius:10px;padding:10px 16px;margin:10px 0;font-weight:700;font-size:14px}.omg-ok{background:#E6F4EA;color:#1B7F3B;border:1px solid #9AD3A8}.omg-multi{background:#FFF3CD;color:#6B4E00;border:1px solid #E0B100}.omg-none{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-err{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-vip{background:#C62828;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:middle}</style><div class=omg-banner><div class=omg-logo>OMEGA</div><div><div class=omg-b1>Omega Systems</div><div class=omg-b2>Shared number: pick the right contact</div></div><div class=omg-r><div class=omg-k style='color:#fff;opacity:.8'>PSA INSTANCE</div><div class=omg-v style='color:#fff'>${workitem.data?.cw_instance || 'Not set'}</div></div></div>",
+              "condition": ""
+            },
+            "_id": "d52a876a05abeda81c383aba",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<div class=omg-card><div class=omg-h>MORE THAN ONE CONTACT USES THIS NUMBER. ASK THE CALLER WHO THEY ARE.</div><div class=omg-note>Pick a name, then click Open ticket for this contact.</div></div>",
+              "condition": ""
+            },
+            "_id": "f6e4a197c3d559c2cea72a7c",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-radio",
+            "name": "Radio button",
+            "description": "Displays mutually exclusive values, and only one can be selected",
+            "type": "radio",
+            "component": "radio",
+            "elements": [],
+            "properties": {
+              "label": "",
+              "fontSize": "14",
+              "orientation": "vertical",
+              "width": "100%",
+              "margin": "10px",
+              "maxHeight": "300px",
+              "fieldname": "omgpl_pick",
+              "options": [],
+              "wrapOptions": true,
+              "expression": "[].concat((function(v){try{return Array.isArray(v)?v:JSON.parse(v||'[]')}catch(e){return []}})(workitem.data?.cw_matches)).map(m => ({label: '<b>' + m.contact + '</b><br>' + m.company + (m.title ? ' \\u00b7 ' + m.title : ''), value: m.contact + '|' + m.company}))",
+              "mandatory": false
+            },
+            "_id": "c84c62a62bed9f4b8fe57e1b",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-auto-watchloop",
+            "name": "Action",
+            "description": "Calls APIs and Thrio dispositions",
+            "type": "action",
+            "component": "action",
+            "elements": [],
+            "properties": {
+              "label": "Open ticket for this contact",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "${surveyInformation.omgpl_pick.value} != \"\"",
+              "type": "newTab",
+              "url": "https://jmarquez-rgb.github.io/OmegaDemoConnectWise/index.html?phone=${encodeURIComponent(workitem.data?.phone || workitem.from || '')}&company=${encodeURIComponent(surveyInformation.omgpl_pick.value.split('|')[1])}&contact=${encodeURIComponent(surveyInformation.omgpl_pick.value.split('|')[0])}&client=${encodeURIComponent(surveyInformation.omgpl_pick.value.split('|')[1])}&summary=${encodeURIComponent((workitem.data?.xbert_summary || '').slice(0, 600))}&rec=${encodeURIComponent(workitem.data?.recording_url || '')}",
+              "onEvent": "onButtonClick",
+              "useProxy": false,
+              "properties": [],
+              "headers": [],
+              "successVariables": [],
+              "errorVariables": [],
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 0 solid;\n  background-color: #5B3FA8;\n  border-radius: 999px;\n  color: #fff;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: 0 2px 4px rgba(0,0,0,.2);\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "isSubmitButton": false
+            },
+            "_id": "ba7c57dfd89ab25775bb0ec6",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-move-to-panel",
+            "name": "Move To Panel",
+            "description": "Moves to a specific panel in a survey",
+            "type": "move",
+            "component": "move",
+            "elements": [],
+            "properties": {
+              "label": "Back to screen pop",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "variables": [],
+              "panelId": "_back",
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 2px solid #5B3FA8;\n  background-color: #fff;\n  border-radius: 999px;\n  color: #5B3FA8;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: none;\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "sendMessageToWorkflow": false,
+              "properties": []
+            },
+            "_id": "fbe047ad63a6401c092dbf8c",
+            "selected": false,
+            "show": true
+          }
+        ],
+        "_id": "98fb2089f533efa4eba66a95",
+        "panelId": "refId801104340451",
+        "selected": false,
+        "show": true,
+        "properties": {
+          "label": "",
+          "labelAlignment": "left",
+          "labelFontSize": "24",
+          "descriptionAlignment": "left",
+          "descriptionFontSize": "24",
+          "tabLabel": "Pick contact",
+          "alignment": "justify",
+          "canCollapse": false,
+          "state": false,
+          "scroll": false,
+          "showScrollbar": false,
+          "vertical": "full",
+          "direction": "column",
+          "width": "",
+          "panelBackgroundColor": "#F4F2FA",
+          "panelShadow": false,
+          "showOverlay": false,
+          "showHeader": false,
+          "allowPanelInDashboard": false
+        }
+      },
+      {
+        "icon": "icon-survey",
+        "name": "Panel",
+        "description": "Basic component to display content in a survey",
+        "type": "panel",
+        "component": "panel",
+        "elements": [
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<style>.omg-banner{font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:12px 18px;border-radius:12px;color:#fff;background:linear-gradient(90deg,#2A1A5E 0%,#5B3FA8 100%);border-bottom:5px solid #00A6B2}.omg-logo{background:#fff;color:#5B3FA8;font-weight:800;font-size:24px;letter-spacing:1px;padding:6px 14px;border-radius:10px}.omg-b1{font-size:18px;font-weight:700}.omg-b2{font-size:12px;opacity:.85}.omg-r{margin-left:auto;text-align:right}.omg-card{font-family:Arial,Helvetica,sans-serif;background:#fff;border:1px solid #D9D4EA;border-top:4px solid #00A6B2;border-radius:10px;padding:14px 18px;margin:10px 0;box-sizing:border-box;width:100%;color:#1F1A33}.omg-h{font-size:11px;font-weight:700;letter-spacing:.08em;color:#5B3FA8;margin-bottom:8px}.omg-big{font-size:22px;font-weight:700;color:#2A1A5E}.omg-row{display:flex;gap:36px;flex-wrap:wrap}.omg-k{font-size:11px;font-weight:700;letter-spacing:.06em;color:#6A6290}.omg-v{font-size:15px;font-weight:600}.omg-note{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#6A6290;white-space:pre-wrap}.omg-st{font-family:Arial,Helvetica,sans-serif;border-radius:10px;padding:10px 16px;margin:10px 0;font-weight:700;font-size:14px}.omg-ok{background:#E6F4EA;color:#1B7F3B;border:1px solid #9AD3A8}.omg-multi{background:#FFF3CD;color:#6B4E00;border:1px solid #E0B100}.omg-none{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-err{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-vip{background:#C62828;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:middle}</style><div class=omg-banner><div class=omg-logo>OMEGA</div><div><div class=omg-b1>Omega Systems</div><div class=omg-b2>New caller: number not found</div></div><div class=omg-r><div class=omg-k style='color:#fff;opacity:.8'>PSA INSTANCE</div><div class=omg-v style='color:#fff'>${workitem.data?.cw_instance || 'Not set'}</div></div></div>",
+              "condition": ""
+            },
+            "_id": "7ab913750ee9d248b61e5871",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<div class=omg-card><div class=omg-h>WHAT TO DO</div><div class=omg-note>1. Ask for the company name and the caller name.\n2. Click Create new ticket. It opens on the Triage Board.\n3. Add the company and contact in the PSA after the call.</div></div>",
+              "condition": ""
+            },
+            "_id": "675b7cfc28f1d9c6df8bf6ff",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-auto-watchloop",
+            "name": "Action",
+            "description": "Calls APIs and Thrio dispositions",
+            "type": "action",
+            "component": "action",
+            "elements": [],
+            "properties": {
+              "label": "Create new ticket (Triage Board)",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "type": "newTab",
+              "url": "https://jmarquez-rgb.github.io/OmegaDemoConnectWise/index.html?phone=${encodeURIComponent(workitem.data?.phone || workitem.from || '')}&name=${encodeURIComponent(workitem.data?.name || '')}&company=${encodeURIComponent(workitem.data?.cw_company || '')}&contact=${encodeURIComponent(workitem.data?.cw_contact || '')}&client=${encodeURIComponent(workitem.data?.cw_client_tag || '')}&pod=${encodeURIComponent(workitem.data?.cw_pod || '')}&board=${encodeURIComponent(workitem.data?.cw_board || '')}&sla=${encodeURIComponent(workitem.data?.cw_sla || '')}&instance=${encodeURIComponent(workitem.data?.cw_instance || '')}&vip=${encodeURIComponent(workitem.data?.cw_vip || '')}&dur=${encodeURIComponent(workitem.data?.call_duration || '')}&summary=${encodeURIComponent((workitem.data?.xbert_summary || '').slice(0, 600))}&rec=${encodeURIComponent(workitem.data?.recording_url || '')}&action=create",
+              "onEvent": "onButtonClick",
+              "useProxy": false,
+              "properties": [],
+              "headers": [],
+              "successVariables": [],
+              "errorVariables": [],
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 0 solid;\n  background-color: #5B3FA8;\n  border-radius: 999px;\n  color: #fff;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: 0 2px 4px rgba(0,0,0,.2);\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "isSubmitButton": false
+            },
+            "_id": "5b8e6fa927ac66039a8d6560",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-move-to-panel",
+            "name": "Move To Panel",
+            "description": "Moves to a specific panel in a survey",
+            "type": "move",
+            "component": "move",
+            "elements": [],
+            "properties": {
+              "label": "Back to screen pop",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "variables": [],
+              "panelId": "_back",
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 2px solid #5B3FA8;\n  background-color: #fff;\n  border-radius: 999px;\n  color: #5B3FA8;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: none;\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "sendMessageToWorkflow": false,
+              "properties": []
+            },
+            "_id": "ad3e36b9f97ea9d3b6271b88",
+            "selected": false,
+            "show": true
+          }
+        ],
+        "_id": "37fd4933d29a1e72d8663f0c",
+        "panelId": "refId501271374185",
+        "selected": false,
+        "show": true,
+        "properties": {
+          "label": "",
+          "labelAlignment": "left",
+          "labelFontSize": "24",
+          "descriptionAlignment": "left",
+          "descriptionFontSize": "24",
+          "tabLabel": "No match",
+          "alignment": "justify",
+          "canCollapse": false,
+          "state": false,
+          "scroll": false,
+          "showScrollbar": false,
+          "vertical": "full",
+          "direction": "column",
+          "width": "",
+          "panelBackgroundColor": "#F4F2FA",
+          "panelShadow": false,
+          "showOverlay": false,
+          "showHeader": false,
+          "allowPanelInDashboard": false
+        }
+      },
+      {
+        "icon": "icon-survey",
+        "name": "Panel",
+        "description": "Basic component to display content in a survey",
+        "type": "panel",
+        "component": "panel",
+        "elements": [
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<style>.omg-banner{font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:12px 18px;border-radius:12px;color:#fff;background:linear-gradient(90deg,#2A1A5E 0%,#5B3FA8 100%);border-bottom:5px solid #00A6B2}.omg-logo{background:#fff;color:#5B3FA8;font-weight:800;font-size:24px;letter-spacing:1px;padding:6px 14px;border-radius:10px}.omg-b1{font-size:18px;font-weight:700}.omg-b2{font-size:12px;opacity:.85}.omg-r{margin-left:auto;text-align:right}.omg-card{font-family:Arial,Helvetica,sans-serif;background:#fff;border:1px solid #D9D4EA;border-top:4px solid #00A6B2;border-radius:10px;padding:14px 18px;margin:10px 0;box-sizing:border-box;width:100%;color:#1F1A33}.omg-h{font-size:11px;font-weight:700;letter-spacing:.08em;color:#5B3FA8;margin-bottom:8px}.omg-big{font-size:22px;font-weight:700;color:#2A1A5E}.omg-row{display:flex;gap:36px;flex-wrap:wrap}.omg-k{font-size:11px;font-weight:700;letter-spacing:.06em;color:#6A6290}.omg-v{font-size:15px;font-weight:600}.omg-note{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#6A6290;white-space:pre-wrap}.omg-st{font-family:Arial,Helvetica,sans-serif;border-radius:10px;padding:10px 16px;margin:10px 0;font-weight:700;font-size:14px}.omg-ok{background:#E6F4EA;color:#1B7F3B;border:1px solid #9AD3A8}.omg-multi{background:#FFF3CD;color:#6B4E00;border:1px solid #E0B100}.omg-none{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-err{background:#FDECEA;color:#8A1C12;border:1px solid #E5A19A}.omg-vip{background:#C62828;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:middle}</style><div class=omg-banner><div class=omg-logo>OMEGA</div><div><div class=omg-b1>Omega Systems</div><div class=omg-b2>PSA not responding: fallback</div></div><div class=omg-r><div class=omg-k style='color:#fff;opacity:.8'>PSA INSTANCE</div><div class=omg-v style='color:#fff'>${workitem.data?.cw_instance || 'Not set'}</div></div></div>",
+              "condition": ""
+            },
+            "_id": "221147fa3af151541a4dfe3a",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-html",
+            "name": "HTML",
+            "description": "Allows custom HTML to be displayed in a survey",
+            "type": "html",
+            "component": "label",
+            "elements": [],
+            "properties": {
+              "label": "<div class=omg-card style='border-top-color:#C62828'><div class=omg-h style='color:#C62828'>THE CALL IS NOT LOST</div><div class=omg-note>The call was still answered and recorded. The recording link and AI summary are saved with the call.\n1. Take the caller's company, name and problem.\n2. Click Create new ticket to log it by hand.\n3. The ticket is written back to the PSA when it responds again.</div></div>",
+              "condition": ""
+            },
+            "_id": "4b41339039812c171af6cedb",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-auto-watchloop",
+            "name": "Action",
+            "description": "Calls APIs and Thrio dispositions",
+            "type": "action",
+            "component": "action",
+            "elements": [],
+            "properties": {
+              "label": "Create new ticket by hand",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "type": "newTab",
+              "url": "https://jmarquez-rgb.github.io/OmegaDemoConnectWise/index.html?phone=${encodeURIComponent(workitem.data?.phone || workitem.from || '')}&name=${encodeURIComponent(workitem.data?.name || '')}&company=${encodeURIComponent(workitem.data?.cw_company || '')}&contact=${encodeURIComponent(workitem.data?.cw_contact || '')}&client=${encodeURIComponent(workitem.data?.cw_client_tag || '')}&pod=${encodeURIComponent(workitem.data?.cw_pod || '')}&board=${encodeURIComponent(workitem.data?.cw_board || '')}&sla=${encodeURIComponent(workitem.data?.cw_sla || '')}&instance=${encodeURIComponent(workitem.data?.cw_instance || '')}&vip=${encodeURIComponent(workitem.data?.cw_vip || '')}&dur=${encodeURIComponent(workitem.data?.call_duration || '')}&summary=${encodeURIComponent((workitem.data?.xbert_summary || '').slice(0, 600))}&rec=${encodeURIComponent(workitem.data?.recording_url || '')}&action=create",
+              "onEvent": "onButtonClick",
+              "useProxy": false,
+              "properties": [],
+              "headers": [],
+              "successVariables": [],
+              "errorVariables": [],
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 0 solid;\n  background-color: #5B3FA8;\n  border-radius: 999px;\n  color: #fff;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: 0 2px 4px rgba(0,0,0,.2);\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "isSubmitButton": false
+            },
+            "_id": "9426dbf17a97a8185b416719",
+            "selected": false,
+            "show": true
+          },
+          {
+            "icon": "icon-ui-move-to-panel",
+            "name": "Move To Panel",
+            "description": "Moves to a specific panel in a survey",
+            "type": "move",
+            "component": "move",
+            "elements": [],
+            "properties": {
+              "label": "Back to screen pop",
+              "fontSize": 19,
+              "buttonWidth": "300px",
+              "buttonPadding": "8px",
+              "buttonMargin": "8px",
+              "condition": "",
+              "variables": [],
+              "panelId": "_back",
+              "hideApplication": false,
+              "style": "<style>\n.omg-btn {\n  border: 2px solid #5B3FA8;\n  background-color: #fff;\n  border-radius: 999px;\n  color: #5B3FA8;\n  font-family: Arial, sans-serif;\n  font-size: 15px;\n  font-weight: 700;\n  padding: 12px 26px;\n  cursor: pointer;\n  box-shadow: none;\n}\n.omg-btn:hover {\n  background-color: #2A1A5E;\n  color: #fff;\n}\n</style>",
+              "sendMessageToWorkflow": false,
+              "properties": []
+            },
+            "_id": "7fab8e47a2cf72f6d388fa08",
+            "selected": false,
+            "show": true
+          }
+        ],
+        "_id": "753e3a4b4568931cd9171908",
+        "panelId": "refId706577568692",
+        "selected": false,
+        "show": true,
+        "properties": {
+          "label": "",
+          "labelAlignment": "left",
+          "labelFontSize": "24",
+          "descriptionAlignment": "left",
+          "descriptionFontSize": "24",
+          "tabLabel": "PSA unavailable",
+          "alignment": "justify",
+          "canCollapse": false,
+          "state": false,
+          "scroll": false,
+          "showScrollbar": false,
+          "vertical": "full",
+          "direction": "column",
+          "width": "",
+          "panelBackgroundColor": "#F4F2FA",
+          "panelShadow": false,
+          "showOverlay": false,
+          "showHeader": false,
+          "allowPanelInDashboard": false
+        }
+      }
+    ]
+  },
+  "deletedAt": 0,
+  "name": "Omega - Screen Pop",
+  "width": 1200,
+  "showTopNavigatorPage": false,
+  "usePanelShadow": true,
+  "font": "IBM+Plex+Sans:300,400,500,600,700;IBM Plex Sans, sans-serif"
 }
-function ov(id,key){var v=q.get(key); if(v) set(id,v)}
-ov("f_co","company"); ov("f_ct","contact"); ov("f_bd","board"); ov("board","board"); ov("f_ow","pod"); ov("f_sla","sla");
-set("f_tag",q.get("client")||(hit?hit.co:"Untagged")); set("f_inst",q.get("instance")||"Omega on-premises");
-if(q.get("pod")) set("f_ty","Service Request / Inbound Call - "+q.get("pod"));
-if(q.get("vip")=="true") document.getElementById("vip").style.display="";
-if(q.get("action")=="create"){set("tnum","New ticket (created from call)"); set("crumbT","New ticket");}
-if(q.get("ticket")) {set("tnum","Ticket #"+q.get("ticket")); set("stat","Open - updated");}
-document.getElementById("save").onclick=function(){document.getElementById("saved").textContent="Saved (demo): note, duration and recording link written to the ticket at "+new Date().toLocaleTimeString()};
-var rec=q.get("rec");
-if(rec && /^https?:\/\//i.test(rec)){
-  var a=document.createElement("a"); a.className="rec"; a.href=rec; a.target="_blank"; a.rel="noopener"; a.textContent="Play call recording";
-  document.getElementById("recWrap").appendChild(a);
-}
-</script>
-</body>
-</html>
