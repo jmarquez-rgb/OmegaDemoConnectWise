@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omega Systems - PSA Ticket (DEMO MOCK)</title>
+<style>
+  /* ===== BRAND COLORS: change these 6 lines to re-skin the whole page ===== */
+  :root{
+    --brand-dark:#2A1A5E;   /* left rail, header   (UNVERIFIED guess) */
+    --brand:#5B3FA8;        /* buttons, tabs       (UNVERIFIED guess) */
+    --accent:#00A6B2;       /* highlights          (UNVERIFIED guess) */
+    --bg:#F4F2FA;           /* page background */
+    --line:#D9D4EA;         /* borders */
+    --text:#1F1A33;         /* body text */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:var(--text);background:var(--bg)}
+  .demo{background:#FFF3CD;color:#6B4E00;border-bottom:2px solid #E0B100;text-align:center;font-weight:700;padding:6px 10px;letter-spacing:.04em}
+  .app{display:flex;min-height:calc(100vh - 31px)}
+  .rail{width:54px;background:var(--brand-dark);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:10px}
+  .rail span{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#CFC6F0;font-size:15px}
+  .rail span.on{background:var(--brand);color:#fff}
+  .main{flex:1;min-width:0}
+  .top{background:var(--brand-dark);color:#fff;padding:8px 16px;display:flex;align-items:center;gap:12px}
+  .top b{font-size:15px}.top small{opacity:.8}
+  .crumb{padding:10px 16px 0;color:#6A6290;font-size:12px}
+  .crumb a{color:var(--brand);text-decoration:none}
+  .title{padding:4px 16px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .title h1{font-size:20px;margin:0}
+  .pill{background:var(--accent);color:#fff;border-radius:999px;padding:3px 10px;font-weight:700;font-size:11px}
+  .pill.hot{background:#C62828}.pill.mid{background:#E08A00}.pill.low{background:#2E7D32}
+  .tabs{display:flex;gap:2px;padding:0 16px;border-bottom:2px solid var(--line)}
+  .tabs div{padding:8px 16px;color:#6A6290;border-radius:6px 6px 0 0}
+  .tabs div.on{background:#fff;color:var(--brand);font-weight:700;border:1px solid var(--line);border-bottom:2px solid #fff;margin-bottom:-2px}
+  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding:14px 16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .card h2{margin:0;padding:9px 14px;font-size:12px;letter-spacing:.07em;color:#fff;background:var(--brand)}
+  .card .body{padding:12px 14px}
+  .form{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;align-items:center}
+  .form label{color:#6A6290;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+  .form .v{border:1px solid var(--line);background:#FBFAFE;border-radius:4px;padding:6px 8px;min-height:30px}
+  table{border-collapse:collapse;width:100%}
+  th{background:#EEEAF8;color:#4A3F7A;text-align:left;padding:6px 8px;font-size:11px;text-transform:uppercase}
+  td{padding:6px 8px;border-top:1px solid var(--line)}
+  .tabs2{display:flex;gap:6px;margin-bottom:10px}
+  .tabs2 span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:#6A6290}
+  .tabs2 span.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .note{border-left:4px solid var(--accent);background:#F7FBFC;padding:8px 10px;margin-bottom:8px;border-radius:0 4px 4px 0;white-space:pre-wrap}
+  .meta{color:#6A6290;font-size:11px;margin-bottom:4px}
+  a.rec{display:inline-block;margin-top:6px;background:var(--brand);color:#fff;text-decoration:none;padding:7px 14px;border-radius:999px;font-weight:700}
+  .warn{background:#FDECEA;border:1px solid #E5A19A;color:#8A1C12;padding:10px 14px;border-radius:8px;margin:14px 16px 0}
+  .foot{padding:6px 16px 20px;color:#8A83A8;font-size:11px}
+</style>
+</head>
+<body>
+<div class="demo">DEMO MOCK - fictional data, not a real PSA system. Live demo will use Omega's PSA sandbox.</div>
+<div class="app">
+  <div class="rail"><span>&#8962;</span><span class="on">&#9993;</span><span>&#9201;</span><span>&#128100;</span><span>&#9881;</span></div>
+  <div class="main">
+    <div class="top"><b>Omega Systems</b><small>Service Desk (demo)</small></div>
+    <div class="crumb"><a href="#">Service</a> &rsaquo; <a href="#" id="board">Service Board</a> &rsaquo; <span id="crumbT">New ticket</span></div>
+    <div id="warn" class="warn" style="display:none"></div>
+    <div class="title"><h1 id="tnum">Ticket</h1><span class="pill" id="prio">Priority</span><span class="pill" style="background:#6A6290" id="stat">New</span></div>
+    <div class="tabs"><div class="on">Ticket</div><div>Time</div><div>Configurations</div><div>Products</div><div>Activities</div><div>Audit</div></div>
+    <div class="grid">
+      <div>
+        <div class="card"><h2>SUMMARY</h2><div class="body"><div class="form">
+          <label>Summary</label><div class="v" id="f_sum"></div>
+          <label>Company</label><div class="v" id="f_co"></div>
+          <label>Contact</label><div class="v" id="f_ct"></div>
+          <label>Phone</label><div class="v" id="f_ph"></div>
+          <label>Board</label><div class="v" id="f_bd"></div>
+          <label>Status</label><div class="v">New</div>
+          <label>Type / Subtype</label><div class="v" id="f_ty"></div>
+          <label>Ticket owner</label><div class="v" id="f_ow"></div>
+          <label>SLA</label><div class="v" id="f_sla"></div>
+        </div></div></div>
+        <div class="card" style="margin-top:14px"><h2>CONFIGURATIONS</h2><div class="body" style="padding:0">
+          <table><thead><tr><th>Name</th><th>Type</th><th>Status</th></tr></thead><tbody id="cfg"></tbody></table>
+        </div></div>
+      </div>
+      <div>
+        <div class="card"><h2>INITIAL DESCRIPTION</h2><div class="body" id="desc"></div></div>
+        <div class="card" style="margin-top:14px"><h2>NOTES</h2><div class="body">
+          <div class="tabs2"><span class="on">Discussion</span><span>Internal</span><span>Resolution</span><span>All</span></div>
+          <div class="note"><div class="meta">AI call summary &bull; <span id="when"></span></div><span id="ai"></span><div id="recWrap"></div></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="foot">Mock page for demo only. Data is read from the link (?phone=...&amp;name=...&amp;summary=...&amp;rec=...) and a small made-up directory inside this file.</div>
+  </div>
+</div>
+<script>
+/* Fictional customers. Digits only. Edit freely. */
+var DIR = {
+  "6105550101":{co:"Keystone Family Medicine",ct:"Dana Whitfield",pod:"Healthcare Pod",board:"Healthcare Service Board",pri:"Priority 2 - High",sla:"4 hr response",ow:"Healthcare Pod queue",cfg:[["KFM-DC01","Domain Controller","Active"],["KFM-EHR-APP","EHR Application Server","Active"],["KFM-FW01","Firewall","Active"]]},
+  "6105550102":{co:"Riverbend Pediatrics",ct:"Marcus Hale",pod:"Healthcare Application Support Pod",board:"Healthcare App Support Board",pri:"Priority 3 - Medium",sla:"8 hr response",ow:"Healthcare App Support queue",cfg:[["RBP-EHR01","EHR Application Server","Active"],["RBP-PRINT02","Network Printer","Active"]]},
+  "6105550103":{co:"Granite Manufacturing",ct:"Priya Raman",pod:"Managed Services Pod",board:"Managed Services Board",pri:"Priority 3 - Medium",sla:"8 hr response",ow:"Managed Services queue",cfg:[["GM-FS01","File Server","Active"],["GM-SW04","Core Switch","Active"]]}
+};
+var q = new URLSearchParams(location.search);
+function digits(s){s=(s||"").replace(/\D/g,"");return s.length==11&&s[0]=="1"?s.slice(1):s}
+function fmt(d){return d.length==10?"("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6):(d||"Unknown")}
+function set(id,t){document.getElementById(id).textContent=t}
+var ph=digits(q.get("phone")), hit=DIR[ph];
+var ticket=q.get("ticket")||("D"+String(Date.now()).slice(-5));
+var name=q.get("name")||"";
+set("tnum","Ticket #"+ticket); set("crumbT","Ticket #"+ticket);
+set("f_ph",fmt(ph));
+set("when",new Date().toLocaleString());
+var summary=q.get("summary")||"No AI summary was sent with this call.";
+set("ai",summary);
+set("f_sum",(summary.split(/[.\n]/)[0]||"Inbound call").slice(0,90));
+set("desc",summary);
+if(hit){
+  set("f_co",hit.co); set("f_ct",name||hit.ct); set("f_bd",hit.board); set("board",hit.board);
+  set("f_ty","Service Request / Inbound Call - "+hit.pod); set("f_ow",hit.ow); set("f_sla",hit.sla);
+  var p=document.getElementById("prio"); p.textContent=hit.pri; p.className="pill "+(/ 2 /.test(hit.pri)?"mid":"low");
+  document.getElementById("cfg").innerHTML=hit.cfg.map(function(r){return "<tr><td>"+r.join("</td><td>")+"</td></tr>"}).join("");
+}else{
+  set("f_co","Not found (demo directory)"); set("f_ct",name||"Unknown caller"); set("f_bd","Triage Board");
+  set("f_ty","Service Request / Unmatched caller"); set("f_ow","Triage queue"); set("f_sla","Standard"); set("prio","Priority 3 - Medium");
+  document.getElementById("cfg").innerHTML="<tr><td colspan=3>No configurations on file</td></tr>";
+  var w=document.getElementById("warn"); w.style.display="block";
+  w.textContent="No customer in the demo directory matches "+fmt(ph)+". In the real build this would be a live PSA lookup.";
+}
+var rec=q.get("rec");
+if(rec && /^https?:\/\//i.test(rec)){
+  var a=document.createElement("a"); a.className="rec"; a.href=rec; a.target="_blank"; a.rel="noopener"; a.textContent="Play call recording";
+  document.getElementById("recWrap").appendChild(a);
+}
+</script>
+</body>
+</html>
